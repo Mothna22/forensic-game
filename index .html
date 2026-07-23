@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Forensic Quest</title>
+<style>
+:root {
+  --bg:#050505; --card:#111; --card2:#181818; --line:#2b2b2b;
+  --text:#f6f6f6; --muted:#9b9b9b; --accent:#d8ff3e;
+  --good:#48dda0; --bad:#ff6479;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;
+background-image:radial-gradient(circle at 15% 0,rgba(216,255,62,.08),transparent 27%)}
+button,select{font:inherit}
+.wrap{width:min(900px,100%);margin:auto;padding:18px 15px 55px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;
+position:sticky;top:0;z-index:20;padding:10px 0;background:rgba(5,5,5,.94);
+backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);color:#050505;
+display:grid;place-items:center;font-size:21px;font-weight:900}
+.brand b{display:block} .brand small{color:var(--muted)}
+.screen{display:none} .screen.active{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hero{padding:45px 0 24px}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:900;letter-spacing:2px}
+h1{font-size:clamp(40px,8vw,74px);line-height:1.02;margin:10px 0 16px}
+.hero p{color:var(--muted);line-height:1.8;font-size:17px;max-width:700px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px}
+.stat b{display:block;font-size:24px} .stat span{color:var(--muted);font-size:13px}
+.mode-grid,.chapter-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mode,.chapter-btn{background:var(--card);color:var(--text);border:1px solid var(--line);
+border-radius:17px;padding:17px;text-align:right;cursor:pointer}
+.mode.selected,.chapter-btn.selected{border-color:var(--accent);box-shadow:0 0 0 2px rgba(216,255,62,.12) inset}
+.mode b,.chapter-btn b{display:block;margin-bottom:5px}
+.mode small,.chapter-btn small{color:var(--muted)}
+.section-title{margin:26px 0 12px;display:flex;justify-content:space-between;align-items:end;gap:10px}
+.section-title h2{font-size:19px;margin:0} .section-title span{color:var(--muted);font-size:13px}
+.primary,.secondary{border:0;border-radius:14px;padding:14px 21px;font-weight:900;cursor:pointer}
+.primary{background:var(--accent);color:#050505}
+.secondary{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.quiz-head{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin:12px 0 16px}
+.exit{width:43px;height:43px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:22px}
+.progress-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:7px}
+.progress{height:8px;border-radius:999px;background:#222;overflow:hidden}
+.progress div{height:100%;background:var(--accent);width:0;transition:.25s}
+.score-live{font-weight:900;min-width:64px;text-align:center}
+.question-card{background:var(--card);border:1px solid var(--line);border-radius:23px;
+padding:clamp(18px,4vw,32px);box-shadow:0 18px 55px rgba(0,0,0,.35)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 11px;
+color:var(--muted);font-size:12px;margin-bottom:18px}
+.question-card h2{direction:ltr;text-align:left;font-size:clamp(22px,4vw,34px);line-height:1.4;margin:0 0 22px}
+.options{direction:ltr;display:grid;gap:11px}
+.option{display:flex;align-items:center;gap:13px;text-align:left;background:#090909;color:var(--text);
+border:1px solid var(--line);border-radius:15px;padding:14px;cursor:pointer;min-height:58px}
+.option .letter{width:34px;height:34px;border-radius:10px;background:#1d1d1d;color:var(--muted);
+display:grid;place-items:center;flex:none;font-weight:900}
+.option:hover{border-color:#606060}
+.option.correct{border-color:var(--good);background:rgba(72,221,160,.08)}
+.option.wrong{border-color:var(--bad);background:rgba(255,100,121,.08)}
+.option:disabled{cursor:default;opacity:1}
+.feedback{display:none;margin-top:17px;padding:16px;border-radius:15px;direction:ltr;text-align:left;line-height:1.7}
+.feedback.show{display:block}
+.feedback.good{border:1px solid rgba(72,221,160,.45);background:rgba(72,221,160,.08)}
+.feedback.bad{border:1px solid rgba(255,100,121,.45);background:rgba(255,100,121,.08)}
+.next-wrap{display:none;margin-top:17px}
+.next-wrap.show{display:block}
+.next-wrap button{width:100%}
+.result{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:23px;padding:24px;text-align:center}
+.result-score{font-size:55px;font-weight:950;color:var(--accent);margin:8px 0}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.review{display:grid;gap:10px;margin-top:18px;text-align:left;direction:ltr}
+.review-item{background:#0b0b0b;border:1px solid var(--line);border-radius:14px;padding:14px}
+.review-item b{display:block;margin-bottom:7px}
+.good-text{color:var(--good)} .bad-text{color:var(--bad)} .muted{color:var(--muted)}
+footer{text-align:center;color:#666;font-size:12px;margin-top:34px}
+@media(max-width:650px){
+  .stats,.result-grid,.mode-grid,.chapter-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo">⚖</div><div><b>Forensic Quest</b><small>لعبة مراجعة الطب الشرعي</small></div></div>
+</header>
+
+<main>
+<section id="home" class="screen active">
+  <div class="hero">
+    <div class="eyebrow">INTERACTIVE STUDY GAME</div>
+    <h1>جاوب، اعرف الصح،<br>واتعلم فورًا.</h1>
+    <p>بعد كل إجابة يظهر لك الخيار الصحيح والشرح مباشرة. النتيجة النهائية لا تظهر إلا بعد آخر سؤال، وتكون في أسفل اللعبة.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>49</b><span>سؤال</span></div>
+    <div class="stat"><b>5</b><span>شابترات</span></div>
+    <div class="stat"><b>فوري</b><span>تصحيح وشرح بعد كل إجابة</span></div>
+  </div>
+
+  <div class="section-title"><h2>اختر طريقة اللعب</h2><span>يمكنك اللعب بكل الأسئلة أو بشابتر</span></div>
+  <div class="mode-grid">
+    <button class="mode selected" data-mode="all"><b>كل الأسئلة</b><small>جميع الأسئلة بترتيب عشوائي.</small></button>
+    <button class="mode" data-mode="chapter"><b>حسب الشابتر</b><small>اختر شابتر محدد للمراجعة.</small></button>
+  </div>
+
+  <div id="chapterArea" style="display:none">
+    <div class="section-title"><h2>اختر الشابتر</h2><span>شابتر واحد لكل جولة</span></div>
+    <div id="chapterGrid" class="chapter-grid"></div>
+  </div>
+
+  <div class="actions"><button id="startBtn" class="primary">ابدأ اللعب</button></div>
+</section>
+
+<section id="quiz" class="screen">
+  <div class="quiz-head">
+    <button id="exitBtn" class="exit" aria-label="خروج">×</button>
+    <div>
+      <div class="progress-meta"><span id="progressText">1 / 49</span><span id="answeredText">0 مجاب</span></div>
+      <div class="progress"><div id="progressBar"></div></div>
+    </div>
+    <div id="liveScore" class="score-live">0</div>
+  </div>
+
+  <article class="question-card">
+    <div id="chapterPill" class="pill"></div>
+    <h2 id="questionText"></h2>
+    <div id="options" class="options"></div>
+    <div id="feedback" class="feedback"></div>
+    <div id="nextWrap" class="next-wrap"><button id="nextBtn" class="primary">السؤال التالي</button></div>
+  </article>
+
+  <section id="finalResult" class="result" style="display:none">
+    <div class="eyebrow">FINAL RESULT</div>
+    <h2>نتيجتك النهائية</h2>
+    <div id="resultPercent" class="result-score">0%</div>
+    <div id="resultRaw" class="muted"></div>
+    <div class="result-grid">
+      <div class="stat"><b id="correctCount">0</b><span>صحيحة</span></div>
+      <div class="stat"><b id="wrongCount">0</b><span>خاطئة</span></div>
+      <div class="stat"><b id="totalCount">0</b><span>إجمالي</span></div>
+    </div>
+    <div class="actions" style="justify-content:center">
+      <button id="restartBtn" class="primary">العب مرة أخرى</button>
+    </div>
+    <div class="section-title"><h2>مراجعة الأخطاء</h2><span>تظهر هنا فقط بعد نهاية الجولة</span></div>
+    <div id="reviewList" class="review"></div>
+  </section>
+</section>
+</main>
+
+<footer>Forensic Quest • Educational use only</footer>
+</div>
+
+<script>
+var QUESTIONS = [{"id": 1, "chapter": "Core Concepts & Definitions", "q": "In forensic medicine, necrophilia means sexual activity with:", "options": ["Animals", "Children", "A dead body", "Clothes"], "answer": 2, "explanation": "Necrophilia refers to sexual attraction to, or sexual activity involving, a dead body."}, {"id": 2, "chapter": "Core Concepts & Definitions", "q": "Some forms of pharmacologic euthanasia may be classified as:", "options": ["Doping", "Quackery", "Palliative care", "Physician-assisted suicide"], "answer": 3, "explanation": "When medication is intentionally used to help a patient end life, it falls under physician-assisted dying or suicide, depending on the legal definition."}, {"id": 3, "chapter": "Core Concepts & Definitions", "q": "In forensic medicine, an abrasion is:", "options": ["A contact gunshot pattern", "A stab wound", "A superficial skin injury caused by blunt force or friction", "A form of incised wound"], "answer": 2, "explanation": "An abrasion is a superficial injury caused by scraping, friction, pressure, or blunt impact."}, {"id": 4, "chapter": "Core Concepts & Definitions", "q": "Forensic entomology primarily uses the science of:", "options": ["Geography", "History", "Nursing", "Insects"], "answer": 3, "explanation": "Forensic entomology studies insects associated with remains, often to help estimate the postmortem interval."}, {"id": 5, "chapter": "Toxicology & Substance Use", "q": "Which of the following is an opioid?", "options": ["Ephedrine", "Pethidine", "Phenytoin", "Heparin"], "answer": 1, "explanation": "Pethidine, also called meperidine, is an opioid analgesic."}, {"id": 6, "chapter": "Death & Postmortem Changes", "q": "Suspended animation may be associated with the following EXCEPT:", "options": ["Very weak or irregular breathing", "Electrocution", "Drowning", "Hallucination"], "answer": 3, "explanation": "Hallucination is a perceptual disturbance and is not a cause of suspended animation."}, {"id": 7, "chapter": "Toxicology & Substance Use", "q": "Which is a first-line antidote for cyanide poisoning?", "options": ["Hydroxocobalamin", "Ethanol", "Methionine", "Dimercaprol"], "answer": 0, "explanation": "Hydroxocobalamin binds cyanide to form cyanocobalamin, which can then be excreted."}, {"id": 8, "chapter": "Toxicology & Substance Use", "q": "Which drug may be used as an aversive treatment for alcohol dependence?", "options": ["Methadone", "Morphine", "Disulfiram", "Ethanol"], "answer": 2, "explanation": "Disulfiram inhibits aldehyde dehydrogenase and causes unpleasant effects if alcohol is consumed."}, {"id": 9, "chapter": "Toxicology & Substance Use", "q": "New psychoactive substances that challenge forensic toxicology include:", "options": ["Morphine", "Diazepam", "Synthetic cannabinoids", "Phenobarbitone"], "answer": 2, "explanation": "Synthetic cannabinoids are a major group of new psychoactive substances with changing chemical structures."}, {"id": 10, "chapter": "Injuries, Firearms & Asphyxia", "q": "A typical feature of a firearm exit wound is:", "options": ["Everted edges", "A dirt collar", "Burnt skin", "Tattooing"], "answer": 0, "explanation": "Exit wounds usually have everted edges and generally lack soot, burning, tattooing, and an abrasion collar."}, {"id": 11, "chapter": "Injuries, Firearms & Asphyxia", "q": "Which factor does NOT materially determine the severity of electrocution?", "options": ["The victim's psychological state", "The type of current", "The path of current through the body", "The victim's age and physical condition"], "answer": 0, "explanation": "Severity depends mainly on current type, voltage, resistance, duration, and the current pathway—not psychological state."}, {"id": 12, "chapter": "Injuries, Firearms & Asphyxia", "q": "Which findings support a diagnosis of hanging?", "options": ["Elongation of the neck only", "Bleeding from the ear only", "Dribbling of saliva only", "Elongation of the neck with dribbling of saliva"], "answer": 3, "explanation": "Dribbling of saliva is a classic supportive sign; neck elongation may also occur in hanging."}, {"id": 14, "chapter": "Toxicology & Substance Use", "q": "What volume of a 30% alcoholic beverage contains 9 units of alcohol?", "options": ["500 mL", "300 mL", "1400 mL", "200 mL"], "answer": 1, "explanation": "Units = volume in mL × ABV ÷ 1000. Thus, 300 × 30 ÷ 1000 = 9 units."}, {"id": 15, "chapter": "Core Concepts & Definitions", "q": "Forensic medicine is the application of medical science to:", "options": ["Economics", "Political science", "Legal proceedings", "Business administration"], "answer": 2, "explanation": "Forensic medicine applies medical knowledge to questions arising in law and legal proceedings."}, {"id": 16, "chapter": "Identification, Reproduction & Legal Medicine", "q": "Forensic odontology is especially important in:", "options": ["Disaster victim identification", "Questioned-document analysis", "Counterfeit detection", "Fingerprint examination"], "answer": 0, "explanation": "Dental records are durable and are particularly valuable when identifying disaster victims."}, {"id": 17, "chapter": "Toxicology & Substance Use", "q": "Paraphenylenediamine is commonly:", "options": ["Used safely as an oral medicine", "An ingredient in bronchodilators", "Mixed with coca leaves for cosmetics", "Mixed with henna for cosmetic dyeing"], "answer": 3, "explanation": "Paraphenylenediamine may be added to henna to darken the color, but it can cause severe toxicity and allergy."}, {"id": 18, "chapter": "Death & Postmortem Changes", "q": "Immediate signs of death include the following EXCEPT:", "options": ["Cessation of respiration", "Mummification", "Systemic death", "Somatic death"], "answer": 1, "explanation": "Mummification is a late postmortem change, not an immediate sign of death."}, {"id": 19, "chapter": "Death & Postmortem Changes", "q": "Primary flaccidity is best described as:", "options": ["Beginning 3–6 hours after death", "A change caused by gravity", "Loss of muscle tone only at 0°C", "Loss of muscle tone following cessation of nervous activity"], "answer": 3, "explanation": "Primary flaccidity occurs immediately after death as muscular tone and nervous control are lost."}, {"id": 20, "chapter": "Toxicology & Substance Use", "q": "Which blood alcohol concentration was traditionally used in this course as an indication of drunkenness?", "options": ["46 g/L", "4 mg/L", "46 mg/100 mL", "6 g/L"], "answer": 2, "explanation": "The keyed course value is 46 mg per 100 mL. Legal thresholds vary by jurisdiction."}, {"id": 21, "chapter": "Core Concepts & Definitions", "q": "Exhumation is:", "options": ["A procedure never practised in Sudan", "A procedure performed by an economist", "A legally authorised recovery of buried remains", "A procedure that must occur immediately after death"], "answer": 2, "explanation": "Exhumation is a formal legal process in which buried remains are recovered for examination."}, {"id": 22, "chapter": "Death & Postmortem Changes", "q": "Which is an immediate sign of death?", "options": ["Maceration", "Cadaveric spasm", "Cessation of circulation", "Mummification"], "answer": 2, "explanation": "Cessation of circulation is an immediate sign; maceration and mummification are later changes."}, {"id": 23, "chapter": "Death & Postmortem Changes", "q": "Algor mortis is classified as:", "options": ["An immediate sign of death", "An early postmortem change", "A late postmortem change", "Not a sign of death"], "answer": 1, "explanation": "Algor mortis is the postmortem cooling of the body and is considered an early change."}, {"id": 24, "chapter": "Identification, Reproduction & Legal Medicine", "q": "Consent is legally invalid in a sexual offence when the victim is:", "options": ["Below the legal age of consent", "A person who drinks alcohol", "A person with a history of drug use", "A close friend of the accused"], "answer": 0, "explanation": "A person below the legal age of consent cannot legally provide valid consent."}, {"id": 25, "chapter": "Identification, Reproduction & Legal Medicine", "q": "Forensic identification may use:", "options": ["DNA profiling", "Fingerprints", "Iris recognition", "All of the above"], "answer": 3, "explanation": "DNA, fingerprints, and iris patterns can all contribute to identification."}, {"id": 26, "chapter": "Identification, Reproduction & Legal Medicine", "q": "The usual number of permanent teeth in an adult is:", "options": ["10", "20", "24", "32"], "answer": 3, "explanation": "The complete adult permanent dentition contains 32 teeth, including the four third molars."}, {"id": 27, "chapter": "Death & Postmortem Changes", "q": "All of the following may cause sudden death EXCEPT:", "options": ["Perforated peptic ulcer", "Myocardial infarction", "Urinary retention", "Pulmonary embolism"], "answer": 2, "explanation": "Myocardial infarction, pulmonary embolism, and a perforated ulcer may be rapidly fatal; uncomplicated urinary retention is not a typical cause of sudden death."}, {"id": 28, "chapter": "Death & Postmortem Changes", "q": "Mummification is favoured by an environment that is:", "options": ["Hot and moist", "Hot and dry", "Cold and moist", "Cold and dry"], "answer": 1, "explanation": "Heat, dryness, and airflow promote dehydration and preservation of the body."}, {"id": 29, "chapter": "Death & Postmortem Changes", "q": "Which statement about putrefaction is correct?", "options": ["It always starts exactly 12 hours after death", "It is accelerated when death is due to septicaemia", "It is caused only by aerobic bacteria", "It is accelerated by cold weather"], "answer": 1, "explanation": "Septicaemia increases bacterial load and can accelerate putrefaction."}, {"id": 30, "chapter": "Injuries, Firearms & Asphyxia", "q": "Skin abrasions are best described as:", "options": ["Injuries deeper than the mid-dermis", "Deep contusions", "Scratches, grazes, or friction injuries", "Injuries that always heal within 2–3 days"], "answer": 2, "explanation": "Abrasions are superficial injuries caused by scraping, grazing, or friction."}, {"id": 31, "chapter": "Injuries, Firearms & Asphyxia", "q": "The following statements about wounds are correct EXCEPT:", "options": ["Incised wounds are usually longer than they are deep", "Incised wounds may bleed profusely", "Stab wounds may injure deep vital structures", "Non-suicidal cut wounds are always repetitive"], "answer": 3, "explanation": "The word 'always' makes the final statement incorrect; repetitive wounds are not exclusive to one manner of injury."}, {"id": 32, "chapter": "Toxicology & Substance Use", "q": "Drug tolerance is defined as:", "options": ["A reduction in the usual dose", "A need for a larger dose to produce an effect previously achieved with a smaller dose", "A smaller dose producing the effect of a larger dose", "The same dose producing an increasingly stronger effect"], "answer": 1, "explanation": "Tolerance means that a greater dose is required to achieve the same effect."}, {"id": 33, "chapter": "Core Concepts & Definitions", "q": "Forensic odontology is based on the science of:", "options": ["Pharmacy", "Dentistry", "Veterinary medicine", "Mathematics"], "answer": 1, "explanation": "Forensic odontology applies dental science to legal identification and investigation."}, {"id": 34, "chapter": "Core Concepts & Definitions", "q": "Incest refers to sexual activity between:", "options": ["Humans and animals", "A living person and a dead body", "Close relatives within prohibited degrees", "Unrelated strangers"], "answer": 2, "explanation": "Incest involves sexual relations between close relatives within legally or culturally prohibited degrees."}, {"id": 35, "chapter": "Injuries, Firearms & Asphyxia", "q": "Forensic ballistics primarily studies:", "options": ["Drowning", "Firearms, projectiles, and gunshot injuries", "Cosmetic toxicity", "Genetic inheritance"], "answer": 1, "explanation": "Forensic ballistics examines firearms, ammunition, projectile behaviour, and related injuries."}, {"id": 36, "chapter": "Injuries, Firearms & Asphyxia", "q": "Classical signs of asphyxia may be absent or poorly developed in:", "options": ["Wet drowning", "Secondary drowning", "Sea-water drowning", "Fresh-water drowning"], "answer": 1, "explanation": "Secondary drowning refers to delayed respiratory deterioration after initial survival, so the classical immediate asphyxial picture may be absent."}, {"id": 37, "chapter": "Injuries, Firearms & Asphyxia", "q": "A natural cause of death in a newborn may be:", "options": ["Drowning", "Complications of difficult labour", "Intentional choking", "Inflicted head injury"], "answer": 1, "explanation": "Birth trauma or complications of difficult labour may cause natural neonatal death."}, {"id": 38, "chapter": "Identification, Reproduction & Legal Medicine", "q": "All of the following may cause spontaneous abortion EXCEPT:", "options": ["Uterine anomalies", "Maternal hypertension", "An illegal pregnancy", "Fetal anomalies"], "answer": 2, "explanation": "'Illegal pregnancy' is a legal description, not a medical cause of spontaneous abortion."}, {"id": 39, "chapter": "Core Concepts & Definitions", "q": "In the traditional terminology used in this course, sodomy refers to:", "options": ["Sexual activity between women", "Adultery", "Anal sexual intercourse between males", "Sexual intercourse with an animal"], "answer": 2, "explanation": "The historical medicolegal term was used for anal intercourse, particularly between males."}, {"id": 40, "chapter": "Identification, Reproduction & Legal Medicine", "q": "According to the course material, forensic medicine in Sudan became established as a discipline in:", "options": ["The 7th century", "The beginning of the 20th century", "The mid-1980s", "The beginning of the 21st century"], "answer": 2, "explanation": "The keyed historical answer in the course material is the mid-1980s."}, {"id": 41, "chapter": "Toxicology & Substance Use", "q": "The misuse of performance-enhancing substances by athletes is called:", "options": ["Doping", "Addiction", "Teratogenicity", "Forgery"], "answer": 0, "explanation": "Doping is the prohibited use of substances or methods intended to enhance sporting performance."}, {"id": 42, "chapter": "Toxicology & Substance Use", "q": "Hydroquinone is mainly used as:", "options": ["A skin-lightening agent", "A skin-darkening agent", "A bronchodilator", "An asphyxiant"], "answer": 0, "explanation": "Hydroquinone reduces melanin production and is used as a depigmenting agent."}, {"id": 43, "chapter": "Toxicology & Substance Use", "q": "Methanol-induced visual toxicity is mainly caused by:", "options": ["Acetaldehyde", "Acetic acid", "Nitric acid", "Formic acid"], "answer": 3, "explanation": "Methanol is metabolised to formic acid, which damages the optic nerve and retina."}, {"id": 44, "chapter": "Death & Postmortem Changes", "q": "Putrefaction is classified as:", "options": ["An immediate sign of death", "An early postmortem change", "A late postmortem change", "Not a sign of death"], "answer": 2, "explanation": "Putrefaction is a late destructive postmortem change caused mainly by bacterial activity."}, {"id": 45, "chapter": "Identification, Reproduction & Legal Medicine", "q": "Which statement about fingerprints is correct?", "options": ["They may be identical in brothers", "They may be identical in monozygotic twins", "They may be identical among family members", "They are unique and are not exactly repeated"], "answer": 3, "explanation": "Fingerprints are unique to each individual, including identical twins."}, {"id": 46, "chapter": "Core Concepts & Definitions", "q": "Forensic cybercrime is concerned with:", "options": ["Historical narratives", "Alcohol intoxication", "Crimes involving computers, networks, and digital media", "Food allergy"], "answer": 2, "explanation": "Cybercrime involves digital devices, networks, online services, and electronic evidence."}, {"id": 47, "chapter": "Core Concepts & Definitions", "q": "An autopsy is:", "options": ["Important in the investigation of selected deaths and crimes", "Not permitted as part of forensic work in Sudan", "Performed by psychologists", "Unrelated to medicolegal investigation"], "answer": 0, "explanation": "A medicolegal autopsy can establish cause and manner of death and preserve evidence."}, {"id": 48, "chapter": "Core Concepts & Definitions", "q": "Forensic medicine is:", "options": ["A completely isolated profession", "A field that collaborates only with toxicology", "Part of the broader field of forensic science", "Unrelated to legal investigation"], "answer": 2, "explanation": "Forensic medicine is one branch within the wider multidisciplinary field of forensic science."}, {"id": 49, "chapter": "Identification, Reproduction & Legal Medicine", "q": "The hydrostatic lung test in a newborn is used to assess whether:", "options": ["The newborn breathed after birth", "The mother gave valid consent", "Coercion occurred", "Exploitation occurred"], "answer": 0, "explanation": "Aerated lungs tend to float, which may support that respiration occurred after birth, though the test has important limitations."}, {"id": 50, "chapter": "Toxicology & Substance Use", "q": "Which of the following is a chemical asphyxiant gas?", "options": ["Carbon monoxide", "Ether", "Chloroform", "Nitrous oxide"], "answer": 0, "explanation": "Carbon monoxide impairs oxygen transport by binding strongly to haemoglobin."}];
+var CHAPTERS = [{"name": "Core Concepts & Definitions", "ar": "المفاهيم والتعريفات", "count": 12}, {"name": "Toxicology & Substance Use", "ar": "السموم وتعاطي المواد", "count": 12}, {"name": "Death & Postmortem Changes", "ar": "الوفاة وتغيرات ما بعد الموت", "count": 9}, {"name": "Injuries, Firearms & Asphyxia", "ar": "الإصابات والأسلحة والاختناق", "count": 8}, {"name": "Identification, Reproduction & Legal Medicine", "ar": "التعرّف والطب القانوني", "count": 8}];
+var mode = "all";
+var selectedChapter = CHAPTERS[0].name;
+var round = [];
+var current = 0;
+var score = 0;
+var records = [];
+var locked = false;
+
+function byId(id) { return document.getElementById(id); }
+function shuffle(list) {
+  var a = list.slice();
+  for (var i=a.length-1;i>0;i--) {
+    var j = Math.floor(Math.random()*(i+1));
+    var t=a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+function showScreen(id) {
+  var screens=document.querySelectorAll(".screen");
+  for(var i=0;i<screens.length;i++) screens[i].classList.remove("active");
+  byId(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function renderChapters() {
+  var out="";
+  for(var i=0;i<CHAPTERS.length;i++) {
+    var c=CHAPTERS[i];
+    out += '<button class="chapter-btn '+(i===0?'selected':'')+'" data-name="'+c.name+'"><b>'+c.ar+'</b><small>'+c.count+' سؤال</small></button>';
+  }
+  byId("chapterGrid").innerHTML=out;
+  var buttons=document.querySelectorAll(".chapter-btn");
+  for(var j=0;j<buttons.length;j++) {
+    buttons[j].onclick=function() {
+      var all=document.querySelectorAll(".chapter-btn");
+      for(var k=0;k<all.length;k++) all[k].classList.remove("selected");
+      this.classList.add("selected");
+      selectedChapter=this.getAttribute("data-name");
+    };
+  }
+}
+renderChapters();
+
+var modes=document.querySelectorAll(".mode");
+for(var i=0;i<modes.length;i++) {
+  modes[i].onclick=function() {
+    for(var j=0;j<modes.length;j++) modes[j].classList.remove("selected");
+    this.classList.add("selected");
+    mode=this.getAttribute("data-mode");
+    byId("chapterArea").style.display = mode==="chapter" ? "block" : "none";
+  };
+}
+
+byId("startBtn").onclick=function() {
+  var pool = QUESTIONS.slice();
+  if(mode==="chapter") {
+    pool=[];
+    for(var i=0;i<QUESTIONS.length;i++) if(QUESTIONS[i].chapter===selectedChapter) pool.push(QUESTIONS[i]);
+  }
+  round=shuffle(pool);
+  current=0; score=0; records=[]; locked=false;
+  byId("finalResult").style.display="none";
+  showScreen("quiz");
+  renderQuestion();
+};
+
+function renderQuestion() {
+  locked=false;
+  var q=round[current];
+  byId("progressText").textContent=(current+1)+" / "+round.length;
+  byId("answeredText").textContent=current+" مجاب";
+  byId("progressBar").style.width=((current/round.length)*100)+"%";
+  byId("liveScore").textContent=score;
+  byId("chapterPill").textContent=q.chapter;
+  byId("questionText").textContent=q.q;
+  byId("feedback").className="feedback";
+  byId("feedback").innerHTML="";
+  byId("nextWrap").className="next-wrap";
+
+  var out="";
+  var letters=["A","B","C","D"];
+  for(var i=0;i<q.options.length;i++) {
+    out += '<button class="option" data-index="'+i+'"><span class="letter">'+letters[i]+'</span><span>'+q.options[i]+'</span></button>';
+  }
+  byId("options").innerHTML=out;
+
+  var opts=document.querySelectorAll(".option");
+  for(var j=0;j<opts.length;j++) {
+    opts[j].onclick=function() {
+      if(locked) return;
+      checkAnswer(parseInt(this.getAttribute("data-index"),10));
+    };
+  }
+}
+
+function checkAnswer(selected) {
+  locked=true;
+  var q=round[current];
+  var correct=selected===q.answer;
+  if(correct) score++;
+  records.push({q:q, selected:selected, correct:correct});
+
+  var opts=document.querySelectorAll(".option");
+  for(var i=0;i<opts.length;i++) {
+    var idx=parseInt(opts[i].getAttribute("data-index"),10);
+    opts[i].disabled=true;
+    if(idx===q.answer) opts[i].classList.add("correct");
+    if(idx===selected && idx!==q.answer) opts[i].classList.add("wrong");
+  }
+
+  var fb=byId("feedback");
+  fb.className="feedback show "+(correct?"good":"bad");
+  fb.innerHTML="<b>"+(correct?"Correct ✓":"Incorrect")+"</b><br><b>Correct answer: "+q.options[q.answer]+"</b><br>"+q.explanation;
+  byId("liveScore").textContent=score;
+  byId("answeredText").textContent=(current+1)+" مجاب";
+  byId("progressBar").style.width=(((current+1)/round.length)*100)+"%";
+  byId("nextWrap").className="next-wrap show";
+  byId("nextBtn").textContent=current===round.length-1 ? "عرض النتيجة النهائية" : "السؤال التالي";
+}
+
+byId("nextBtn").onclick=function() {
+  current++;
+  if(current>=round.length) showResult();
+  else {
+    renderQuestion();
+    window.scrollTo(0,0);
+  }
+};
+
+function showResult() {
+  var percent=Math.round((score/round.length)*100);
+  byId("resultPercent").textContent=percent+"%";
+  byId("resultRaw").textContent=score+" إجابة صحيحة من "+round.length;
+  byId("correctCount").textContent=score;
+  byId("wrongCount").textContent=round.length-score;
+  byId("totalCount").textContent=round.length;
+
+  var wrong=[];
+  for(var i=0;i<records.length;i++) if(!records[i].correct) wrong.push(records[i]);
+  var out="";
+  if(wrong.length===0) {
+    out='<div class="review-item"><b class="good-text">إجابة كاملة بدون أخطاء — ممتاز!</b></div>';
+  } else {
+    for(var j=0;j<wrong.length;j++) {
+      var r=wrong[j];
+      out += '<div class="review-item"><b>'+(j+1)+'. '+r.q.q+'</b>'+
+             '<div class="bad-text">Your answer: '+r.q.options[r.selected]+'</div>'+
+             '<div class="good-text">Correct answer: '+r.q.options[r.q.answer]+'</div>'+
+             '<div class="muted" style="margin-top:7px">'+r.q.explanation+'</div></div>';
+    }
+  }
+  byId("reviewList").innerHTML=out;
+  byId("finalResult").style.display="block";
+  byId("finalResult").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+byId("restartBtn").onclick=function(){ showScreen("home"); };
+byId("exitBtn").onclick=function(){
+  if(confirm("هل تريد إنهاء الجولة؟")) showScreen("home");
+};
+</script>
+</body>
+</html>
